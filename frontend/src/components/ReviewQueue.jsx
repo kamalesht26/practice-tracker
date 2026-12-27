@@ -4,6 +4,7 @@ import { apiFetch } from "../api";
 export default function ReviewQueue({ user, onDataChanged }) {
   const [submissions, setSubmissions] = useState([]);
   const [deadlineReqs, setDeadlineReqs] = useState([]);
+  const [teamTasks, setTeamTasks] = useState([]);
   const [assignable, setAssignable] = useState([]);
   const [comments, setComments] = useState({});
   const [msg, setMsg] = useState("");
@@ -25,6 +26,10 @@ export default function ReviewQueue({ user, onDataChanged }) {
         setDeadlineReqs(d.deadline_requests || []);
       })
       .catch((e) => setMsg(e.message));
+
+    apiFetch("/api/tasks/team")
+      .then(setTeamTasks)
+      .catch(() => {});
 
     apiFetch("/api/tasks/assignable-users")
       .then(setAssignable)
@@ -141,6 +146,25 @@ export default function ReviewQueue({ user, onDataChanged }) {
         )}
         <button type="submit" className="btn-primary-sm">Create & Assign</button>
       </form>
+
+      <h3>Team Tasks ({teamTasks.length})</h3>
+      <div className="cards-stack">
+        {teamTasks.map((t) => (
+          <div key={t.assignment_id} className="task-card">
+            <div className="task-top">
+              <div>
+                <strong>{t.title}</strong> — {t.assignee_name} ({t.team_name})
+                <div className="muted">
+                  {t.task_type} • Priority: {t.priority} • Deadline: {t.deadline}
+                </div>
+              </div>
+              <span className={`status-pill ${t.is_overdue ? "pill-red" : t.is_due_soon ? "pill-amber" : "pill-green"}`}>
+                {t.is_overdue ? `Overdue (${t.status})` : t.status}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <h3>Pending Submissions ({submissions.length})</h3>
       <div className="cards-stack">

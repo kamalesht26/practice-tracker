@@ -192,6 +192,32 @@ def my_tasks(current_user: dict = Depends(get_current_user), db: Session = Depen
     return [dict(r) for r in rows]
 
 
+@router.get("/team")
+def team_tasks(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not can_create_or_review(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not permitted to view team tasks")
+
+    team_filter = "" if current_user["role"] in ("vp", "practice_head") else "WHERE u.team_id = :tid"
+    params = {} if current_user["role"] in ("vp", "practice_head") else {"tid": current_user["team_id"]}
+
+    rows = db.execute(
+        text(
+            f"""
+            SELECT v.assignment_id, v.task_id, v.title, v.task_type, v.priority, v.deadline,
+                   v.status, v.is_overdue, v.is_due_soon, v.submitted_at, v.completed_at,
+                   u.id AS assignee_id, u.full_name AS assignee_name, t.name AS team_name
+            FROM v_task_assignments v
+            JOIN users u ON u.id = v.assignee_id
+            LEFT JOIN teams t ON t.id = u.team_id
+            {team_filter}
+            ORDER BY v.is_overdue DESC, v.deadline ASC
+            """
+        ),
+        params,
+    ).mappings().all()
+    return [dict(r) for r in rows]
+
+
 @router.get("/pending-review")
 def pending_review(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     if not can_create_or_review(current_user):
