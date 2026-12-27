@@ -45,9 +45,14 @@ export default function TechLanding({ tree, onSelectMember, onOpenMyTasks }) {
                 Practice Lead: <strong>{activeLead.name}</strong> • {activeLead.children.length} Team Members
               </p>
             </div>
-            <span className={`status-pill pill-${activeLead.status_color}`}>
-              {activeLead.status_label}
-            </span>
+            <div className="action-row">
+              <span className={`status-pill pill-${activeLead.status_color}`}>
+                {activeLead.status_label}
+              </span>
+              <button type="button" className="back-btn" style={{ marginBottom: 0 }} onClick={() => onSelectMember(activeLead)}>
+                Lead's Tasks
+              </button>
+            </div>
           </div>
         </div>
 
@@ -86,27 +91,6 @@ export default function TechLanding({ tree, onSelectMember, onOpenMyTasks }) {
         </div>
 
         <div className="member-grid">
-          <div
-            className={`member-card marker-${activeLead.status_color}`}
-            onClick={() => onSelectMember(activeLead)}
-          >
-            <div className="member-card-top">
-              <div className="avatar-circle">{activeLead.name.slice(0, 2).toUpperCase()}</div>
-              <div className="member-info">
-                <strong>{activeLead.name}</strong>
-                <span className="role-tag">Practice Lead</span>
-              </div>
-              <span className={`status-pill pill-${activeLead.status_color}`}>
-                {activeLead.status_label}
-              </span>
-            </div>
-            <div className="member-metrics">
-              <div><span>Open</span><strong>{activeLead.open_tasks}</strong></div>
-              <div><span>Due Soon</span><strong>{activeLead.due_soon_tasks}</strong></div>
-              <div><span>Overdue</span><strong>{activeLead.overdue_tasks}</strong></div>
-            </div>
-          </div>
-
           {activeLead.children.map((m) => (
             <div
               key={m.id}
