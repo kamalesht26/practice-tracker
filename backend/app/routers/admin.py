@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
+from app.services.notifications import run_reminder_cycle
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -188,3 +189,24 @@ async def import_users_csv(
 
     db.commit()
     return {"imported": len(rows)}
+
+
+@router.get("/notifications")
+def list_notifications(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    rows = db.execute(
+        text(
+            """
+            SELECT n.id, u.email AS recipient, n.reminder_key, n.channel, n.subject, n.status, n.sent_at
+            FROM notifications n
+            JOIN users u ON u.id = n.user_id
+            ORDER BY n.sent_at DESC
+            LIMIT 100
+            """
+        )
+    ).mappings().all()
+    return [dict(r) for r in rows]
+
+
+@router.post("/notifications/run")
+def trigger_reminders(_: dict = Depends(require_admin), db: Session = Depends(get_db)):
+    return run_reminder_cycle(db)
