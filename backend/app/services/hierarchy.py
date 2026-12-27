@@ -130,9 +130,11 @@ def build_org_tree(db: Session, viewer: dict[str, Any]) -> list[dict[str, Any]]:
 
     def _compute_rollup(node: dict[str, Any]) -> dict[str, int]:
         totals = {
+            "open_tasks": node["open_tasks"],
+            "due_soon_tasks": node["due_soon_tasks"],
+            "open_overdue": node["overdue_tasks"],
             "approved_completions": node.pop("_own_approved"),
             "approved_on_time": node.pop("_own_on_time"),
-            "open_overdue": node["overdue_tasks"],
             "certifications": node.pop("_own_certs"),
             "pocs": node.pop("_own_pocs"),
             "bootcamps": node.pop("_own_bootcamps"),
@@ -144,6 +146,12 @@ def build_org_tree(db: Session, viewer: dict[str, Any]) -> list[dict[str, Any]]:
                 totals[k] += child_totals[k]
 
         if node["role"] in ("vp", "practice_head", "lead"):
+            node["open_tasks"] = totals["open_tasks"]
+            node["due_soon_tasks"] = totals["due_soon_tasks"]
+            node["overdue_tasks"] = totals["open_overdue"]
+            node["status_color"], node["status_label"] = _status_marker(
+                totals["open_tasks"], totals["due_soon_tasks"], totals["open_overdue"]
+            )
             denom = totals["approved_completions"] + totals["open_overdue"]
             on_time_pct = round((totals["approved_on_time"] * 100.0) / denom, 1) if denom > 0 else None
             node["rollup"] = {

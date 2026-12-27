@@ -103,8 +103,8 @@ export default function App() {
           <span className="muted"> • {user.full_name} ({user.role})</span>
         </div>
         <div className="topbar-actions">
-          <button type="button" className={tab === "home" ? "nav-active" : ""} onClick={() => setTab("home")}>Technologies</button>
-          <button type="button" className={tab === "tree" ? "nav-active" : ""} onClick={() => setTab("tree")}>Tree Map</button>
+          <button type="button" className={tab === "home" ? "nav-active" : ""} onClick={() => { setTab("home"); loadApp(); }}>Technologies</button>
+          <button type="button" className={tab === "tree" ? "nav-active" : ""} onClick={() => { setTab("tree"); loadApp(); }}>Tree Map</button>
           {user.role !== "admin" && (
             <button type="button" className={tab === "my-tasks" ? "nav-active" : ""} onClick={() => setTab("my-tasks")}>My Tasks</button>
           )}
@@ -121,9 +121,9 @@ export default function App() {
       {tab === "admin" ? (
         <AdminPanel />
       ) : tab === "my-tasks" ? (
-        <MyTasks />
+        <MyTasks onDataChanged={loadApp} />
       ) : tab === "review" ? (
-        <ReviewQueue user={user} />
+        <ReviewQueue user={user} onDataChanged={loadApp} />
       ) : tab === "home" ? (
         <>
           <TechLanding

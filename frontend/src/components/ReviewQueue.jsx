@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 
-export default function ReviewQueue({ user }) {
+export default function ReviewQueue({ user, onDataChanged }) {
   const [submissions, setSubmissions] = useState([]);
   const [deadlineReqs, setDeadlineReqs] = useState([]);
   const [assignable, setAssignable] = useState([]);
@@ -57,6 +57,7 @@ export default function ReviewQueue({ user }) {
       setSelectedIds([]);
       setMsg("Task created and assigned.");
       load();
+      if (onDataChanged) onDataChanged();
     } catch (err) {
       setMsg(err.message);
     }
@@ -70,6 +71,7 @@ export default function ReviewQueue({ user }) {
       });
       setMsg(`Task ${decision.toLowerCase()}.`);
       load();
+      if (onDataChanged) onDataChanged();
     } catch (err) {
       setMsg(err.message);
     }
@@ -83,6 +85,7 @@ export default function ReviewQueue({ user }) {
       });
       setMsg(`Deadline request ${decision.toLowerCase()}.`);
       load();
+      if (onDataChanged) onDataChanged();
     } catch (err) {
       setMsg(err.message);
     }
