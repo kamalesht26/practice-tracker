@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 
-export default function MyTasks() {
+export default function MyTasks({ onDataChanged }) {
   const [tasks, setTasks] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [note, setNote] = useState("");
@@ -36,6 +36,7 @@ export default function MyTasks() {
       setActiveId(null);
       setMsg(`Updated status to ${newStatus}.`);
       load();
+      if (onDataChanged) onDataChanged();
     } catch (e) {
       setMsg(e.message);
     }

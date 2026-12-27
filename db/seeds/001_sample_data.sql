@@ -49,11 +49,11 @@ UPDATE teams SET lead_id = (SELECT id FROM users WHERE email = 'lead.fabric@prac
 -- 5. Team Members (5 per team: 1 Senior Consultant, 2 Consultants, 2 Associates)
 -- Databricks
 INSERT INTO users (email, full_name, role_id, team_id, manager_id, can_assign_review) VALUES
-    ('db.sc1@practice.local', 'Karan Verma',   (SELECT id FROM roles WHERE name = 'senior_consultant'), (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), TRUE),
-    ('db.c1@practice.local',  'Neha Gupta',    (SELECT id FROM roles WHERE name = 'consultant'),        (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
-    ('db.c2@practice.local',  'Arjun Das',     (SELECT id FROM roles WHERE name = 'consultant'),        (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
-    ('db.a1@practice.local',  'Meera Joshi',   (SELECT id FROM roles WHERE name = 'associate'),         (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
-    ('db.a2@practice.local',  'Siddharth Roy', (SELECT id FROM roles WHERE name = 'associate'),         (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
+    ('db.sc1@practice.local', 'Abishek',       (SELECT id FROM roles WHERE name = 'senior_consultant'), (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), TRUE),
+    ('db.c1@practice.local',  'Alima',         (SELECT id FROM roles WHERE name = 'consultant'),        (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
+    ('db.c2@practice.local',  'Dharmender',    (SELECT id FROM roles WHERE name = 'consultant'),        (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
+    ('db.a1@practice.local',  'Bharath',       (SELECT id FROM roles WHERE name = 'associate'),         (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
+    ('db.a2@practice.local',  'Jamal',         (SELECT id FROM roles WHERE name = 'associate'),         (SELECT id FROM teams WHERE name = 'Databricks'), (SELECT id FROM users WHERE email = 'lead.databricks@practice.local'), FALSE),
 -- Snowflake
     ('sf.sc1@practice.local', 'Divya Menon',   (SELECT id FROM roles WHERE name = 'senior_consultant'), (SELECT id FROM teams WHERE name = 'Snowflake'),  (SELECT id FROM users WHERE email = 'lead.snowflake@practice.local'), FALSE),
     ('sf.c1@practice.local',  'Rahul Sharma',  (SELECT id FROM roles WHERE name = 'consultant'),        (SELECT id FROM teams WHERE name = 'Snowflake'),  (SELECT id FROM users WHERE email = 'lead.snowflake@practice.local'), FALSE),
