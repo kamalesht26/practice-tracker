@@ -3,6 +3,7 @@ import { apiFetch } from "../api";
 
 export default function AdminPanel() {
   const [users, setUsers] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [csvFile, setCsvFile] = useState(null);
   const [statusMsg, setStatusMsg] = useState("");
 
@@ -12,9 +13,28 @@ export default function AdminPanel() {
       .catch((e) => setStatusMsg(e.message));
   };
 
+  const loadNotifications = () => {
+    apiFetch("/api/admin/notifications")
+      .then(setNotifications)
+      .catch(() => {});
+  };
+
   useEffect(() => {
     loadUsers();
+    loadNotifications();
   }, []);
+
+  const triggerReminders = async () => {
+    try {
+      const res = await apiFetch("/api/admin/notifications/run", { method: "POST" });
+      setStatusMsg(
+        `Reminders run: ${res.due_reminders} due, ${res.overdue_reminders} overdue, ${res.lead_digests} lead digests, ${res.head_summaries} head summaries.`
+      );
+      loadNotifications();
+    } catch (err) {
+      setStatusMsg(`Reminder error: ${err.message}`);
+    }
+  };
 
   const handleCsvUpload = async (e) => {
     e.preventDefault();
@@ -51,6 +71,29 @@ export default function AdminPanel() {
               <td>{u.role}</td>
               <td>{u.team_name || "-"}</td>
               <td>{u.manager_email || "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="action-row" style={{ marginTop: 20 }}>
+        <h3>Notification Service</h3>
+        <button type="button" className="btn-primary-sm" onClick={triggerReminders}>
+          Run Reminders &amp; Digests Now
+        </button>
+        <a href="http://localhost:8025" target="_blank" rel="noreferrer">Open Mailpit Inbox ↗</a>
+      </div>
+      <table className="admin-table">
+        <thead>
+          <tr><th>Recipient</th><th>Subject</th><th>Key</th><th>Status</th><th>Sent At</th></tr>
+        </thead>
+        <tbody>
+          {notifications.map((n) => (
+            <tr key={n.id}>
+              <td>{n.recipient}</td>
+              <td>{n.subject}</td>
+              <td><code>{n.reminder_key}</code></td>
+              <td>{n.status}</td>
+              <td>{new Date(n.sent_at).toLocaleString()}</td>
             </tr>
           ))}
         </tbody>

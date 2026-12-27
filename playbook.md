@@ -36,7 +36,7 @@ Tick each step once approved:
 - [x] Step 2: Database design
 - [x] Step 3: Login and hierarchy
 - [x] Step 4: Tasks and deadlines
-- [ ] Step 5: Emails, reminders and escalation
+- [x] Step 5: Emails, reminders and escalation
 - [ ] Step 6: Activity trackers
 - [ ] Step 7: Ratings (on hold, skip)
 - [ ] Step 8: Dashboards

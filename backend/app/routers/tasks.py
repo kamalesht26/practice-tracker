@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.auth import can_view_user_tasks, fetch_user_by_id, get_current_user
 from app.database import get_db
 from app.services.audit import log_audit
+from app.services.notifications import notify_assignment, notify_lead_on_submission_or_completion
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
@@ -132,6 +133,12 @@ def create_task(
         new_value={"title": body.title, "deadline": str(body.deadline), "assignees": target_ids},
     )
     db.commit()
+
+    for uid, aid in zip(target_ids, assignment_ids):
+        assignee = fetch_user_by_id(db, uid)
+        if assignee:
+            notify_assignment(db, aid, task_id, body.title.strip(), body.deadline, assignee)
+
     return {"task_id": task_id, "assignment_ids": assignment_ids}
 
 
@@ -319,6 +326,29 @@ def transition_assignment(
         reason=body.note,
     )
     db.commit()
+
+    if body.new_status == "Submitted":
+        info = db.execute(
+            text(
+                """
+                SELECT t.id AS task_id, t.title, tm.lead_id, u.manager_id
+                FROM task_assignments ta
+                JOIN tasks t ON t.id = ta.task_id
+                JOIN users u ON u.id = ta.assignee_id
+                LEFT JOIN teams tm ON tm.id = u.team_id
+                WHERE ta.id = :aid
+                """
+            ),
+            {"aid": assignment_id},
+        ).mappings().first()
+        if info:
+            lead_id = info["lead_id"] or info["manager_id"]
+            lead = fetch_user_by_id(db, lead_id) if lead_id else None
+            if lead:
+                notify_lead_on_submission_or_completion(
+                    db, assignment_id, info["task_id"], info["title"], "Submitted", current_user["full_name"], lead
+                )
+
     return {"assignment_id": assignment_id, "status": body.new_status}
 
 
@@ -381,6 +411,29 @@ def review_assignment(
         reason=body.comment,
     )
     db.commit()
+
+    if body.decision == "Completed":
+        info = db.execute(
+            text(
+                """
+                SELECT t.id AS task_id, t.title, tm.lead_id, u.manager_id
+                FROM task_assignments ta
+                JOIN tasks t ON t.id = ta.task_id
+                JOIN users u ON u.id = ta.assignee_id
+                LEFT JOIN teams tm ON tm.id = u.team_id
+                WHERE ta.id = :aid
+                """
+            ),
+            {"aid": assignment_id},
+        ).mappings().first()
+        if info:
+            lead_id = info["lead_id"] or info["manager_id"]
+            lead = fetch_user_by_id(db, lead_id) if lead_id else None
+            if lead:
+                notify_lead_on_submission_or_completion(
+                    db, assignment_id, info["task_id"], info["title"], "Completed", target["full_name"], lead
+                )
+
     return {"assignment_id": assignment_id, "status": body.decision}
 
 

@@ -13,6 +13,15 @@ class Settings(BaseSettings):
     entra_redirect_uri: str = "http://localhost:8000/api/auth/entra/callback"
     frontend_url: str = "http://localhost:5173"
 
+    # Notifications & Reminders
+    email_provider: str = "smtp"  # "smtp" (dev/Mailpit) or "graph" (Microsoft Graph)
+    shared_mailbox: str = "practice-tracker@ourcompany.com"
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    reminder_days_before: str = "3,1,0"
+    escalation_overdue_days: int = 3
+    reminder_poll_seconds: int = 3600
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
